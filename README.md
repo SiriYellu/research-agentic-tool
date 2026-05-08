@@ -21,6 +21,10 @@ Lit reviews and topic scans eat time. We wanted a **first pass** that still show
 
 The right-hand **workflow** panel mirrors those stages so a demo audience can follow the agentic shape.
 
+## Project plan
+
+Roadmap, MVP scope, differentiation, demo script, and team roles live in **[PROJECT_PLAN.md](PROJECT_PLAN.md)**. Update that file first when scope or naming changes, then tighten this README if needed.
+
 ## Stack (with credit)
 
 | Piece | Role |
@@ -73,6 +77,7 @@ With no keys, offline stubs plus your paste/upload still drive the pipeline.
 - `agent.py` — pipeline and optional HF calls  
 - `source_processor.py` — sources and uploads  
 - `report_generator.py` — Markdown + PDF  
+- `PROJECT_PLAN.md` — structured plan for the team and judges  
 
 ## What we’d do next
 
