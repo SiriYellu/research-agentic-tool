@@ -22,7 +22,7 @@ st.set_page_config(
 
 def main() -> None:
     st.markdown("# Research Agentic Tool")
-    st.caption("Turn a topic into structured notes: questions, sources, and a report with references.")
+    st.caption("Topic → search & uploaded text → structured report. LangChain + HF (Qwen/Llama-class) when configured; always demo-ready without keys.")
 
     with st.sidebar:
         st.header("Setup")
@@ -31,7 +31,7 @@ def main() -> None:
             Optional `.env` or system variables:
 
             - `TAVILY_API_KEY` **or** `SERPAPI_API_KEY` for web search  
-            - `HF_TOKEN` **or** `HUGGINGFACEHUB_API_TOKEN`, plus optional `HF_MODEL_ID`, for hosted model help on synthesis  
+            - `HF_TOKEN` **or** `HUGGINGFACEHUB_API_TOKEN`, plus optional `HF_MODEL_ID` — **LangChain** routes prompts to **Hugging Face Inference** (default Qwen; use a Llama-class repo id if you prefer)  
 
             With no keys, the app still runs using short bundled examples and anything you paste or upload.
             """

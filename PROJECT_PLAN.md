@@ -192,6 +192,7 @@ hackathoon/
 ├── agent.py               # Orchestration and synthesis helpers
 ├── source_processor.py    # Search, paste, upload, fallback sources
 ├── report_generator.py    # Markdown + PDF
+├── langchain_runner.py   # LangChain + HF Inference (Qwen / Llama-class)
 ├── requirements.txt
 ├── README.md
 └── PROJECT_PLAN.md        # This file

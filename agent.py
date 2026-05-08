@@ -28,6 +28,15 @@ def _optional_llm(system: str, user: str) -> str | None:
     if not token:
         return None
     try:
+        from langchain_runner import invoke_research_llm
+
+        lc_text = invoke_research_llm(system, user)
+        if lc_text:
+            return lc_text
+    except Exception:
+        pass
+
+    try:
         from huggingface_hub import InferenceClient
 
         client = InferenceClient(model=model, token=token)
