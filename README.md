@@ -1,5 +1,7 @@
 # Research Agentic Tool
 
+**GitHub:** [github.com/SiriYellu/research-agentic-tool](https://github.com/SiriYellu/research-agentic-tool)
+
 **Research-style agent:** give it a topic, optionally **search the web** (Tavily or SerpAPI) **or** supply your own text, **read PDF / pasted article excerpts**, then **synthesize a structured report** with citations, evidence labels, and a research-gaps section. When `HF_TOKEN` is set, prose passes through **LangChain** into a **Hugging Face Inference** model (default **Qwen**; swap `HF_MODEL_ID` for Llama-class or other chat-style endpoints). Offline mode still demos cleanly without keys.
 
 Prototype for the **AMD Developer Hackathon — Track 1: AI Agents & Agentic Workflows**.
