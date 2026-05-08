@@ -1,6 +1,4 @@
-"""
-Gather and normalize research sources: uploads, optional APIs, and demo fallback data.
-"""
+"""Load search results, file uploads, and offline stub text into a common `Source` shape."""
 
 from __future__ import annotations
 
@@ -21,12 +19,10 @@ except ImportError:
 
 @dataclass
 class Source:
-    """One piece of evidence the agent can cite."""
-
     title: str
     url: str
     snippet: str
-    kind: str = "web"  # web | upload | sample | api
+    kind: str = "web"
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -38,7 +34,6 @@ def _truncate(text: str, max_chars: int = 1200) -> str:
 
 
 def text_from_upload(name: str, raw_bytes: bytes) -> str:
-    """Extract plain text from .txt or .pdf uploads."""
     lower = name.lower()
     if lower.endswith(".txt"):
         return raw_bytes.decode("utf-8", errors="replace")
@@ -59,7 +54,6 @@ def text_from_upload(name: str, raw_bytes: bytes) -> str:
 
 
 def split_into_chunks(text: str, max_chunk: int = 1800) -> list[str]:
-    """Split long pasted text into pseudo-sources for the agent."""
     text = text.strip()
     if not text:
         return []
@@ -72,41 +66,34 @@ def split_into_chunks(text: str, max_chunk: int = 1800) -> list[str]:
 
 
 def sample_sources_for_topic(topic: str) -> list[Source]:
-    """
-    Deterministic placeholder results so the demo works with zero API keys.
-    """
+    """Short offline excerpts so the app runs with no API keys."""
     tid = str(uuid.uuid4())[:8]
     t = topic.strip() or "your research topic"
     return [
         Source(
-            title=f"Overview: {t} (demo sample {tid})",
+            title=f"Overview: {t} (offline stub {tid})",
             url="https://example.org/research-overview",
             snippet=_truncate(
-                f"This sample passage discusses {t} at a high level. "
-                f"It highlights motivations, common terminology, and why the topic "
-                f"matters to students and practitioners. Replace this with live search "
-                f"by setting TAVILY_API_KEY or SERPAPI_API_KEY, or paste your own sources."
+                f"{t} sits at the intersection of methods, datasets, and evaluation. "
+                f"Readers usually care about definitions, typical workflows, and where the field is headed."
             ),
             kind="sample",
         ),
         Source(
-            title=f"Methods and comparisons around {t} (demo sample)",
+            title=f"Methods relevant to {t} (offline stub)",
             url="https://example.org/methods-comparison",
             snippet=_truncate(
-                f"Representative methods for {t} often include classical baselines, "
-                f"modern neural approaches, and hybrid systems. Trade-offs include "
-                f"compute cost, data needs, interpretability, and robustness under distribution shift."
+                f"Work on {t} often compares baselines, learned models, and hybrid systems. "
+                f"Teams trade off accuracy, compute, interpretability, and how well methods transfer to new settings."
             ),
             kind="sample",
         ),
         Source(
-            title=f"Open challenges and future work on {t} (demo sample)",
+            title=f"Gaps and next steps for {t} (offline stub)",
             url="https://example.org/future-work",
             snippet=_truncate(
-                f"Key limitations include incomplete benchmarks, limited real-world evaluation, "
-                f"and gaps in understanding failure modes. Promising directions include "
-                f"better uncertainty quantification, scalable data collection, and "
-                f"agentic tool use for verification."
+                f"Open questions around {t} include stronger benchmarks, fair comparison protocols, "
+                f"and studying failure modes in the wild. Tool-assisted checking and human review still matter."
             ),
             kind="sample",
         ),
@@ -175,14 +162,11 @@ def fetch_serpapi(query: str, api_key: str | None, num: int = 5) -> list[Source]
 
 
 def simple_scrape_article(url: str, timeout: int = 15) -> str | None:
-    """
-    Very small readability-style extraction for direct URLs (best-effort).
-    Use only for sources you have rights to access.
-    """
+    """Fetch a page and strip tags; only for URLs you are allowed to fetch."""
     try:
         from bs4 import BeautifulSoup
 
-        headers = {"User-Agent": "ResearchAgenticTool/1.0 (+https://example.local)"}
+        headers = {"User-Agent": "ResearchAgenticTool/1.0"}
         r = requests.get(url, timeout=timeout, headers=headers)
         r.raise_for_status()
         soup = BeautifulSoup(r.text, "html.parser")
@@ -200,9 +184,6 @@ def gather_sources(
     pasted_text: str | None,
     uploads: list[tuple[str, bytes]] | None = None,
 ) -> list[Source]:
-    """
-    Merge API results (if configured), uploads/pastes, and demo samples as needed.
-    """
     sources: list[Source] = []
     api_key_tavily = os.getenv("TAVILY_API_KEY")
     api_key_serp = os.getenv("SERPAPI_API_KEY")
@@ -212,12 +193,11 @@ def gather_sources(
     elif api_key_serp:
         sources.extend(fetch_serpapi(topic, api_key_serp))
 
-    # User-provided text as first-class sources
     if pasted_text and pasted_text.strip():
         for i, chunk in enumerate(split_into_chunks(pasted_text)):
             sources.append(
                 Source(
-                    title=f"User-provided notes (part {i + 1})",
+                    title=f"Pasted notes (part {i + 1})",
                     url="user://paste",
                     snippet=chunk,
                     kind="upload",
@@ -241,7 +221,6 @@ def gather_sources(
     if not sources:
         sources.extend(sample_sources_for_topic(topic))
 
-    # De-duplicate very similar snippets to keep the report readable
     seen: set[str] = set()
     deduped: list[Source] = []
     for s in sources:

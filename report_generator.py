@@ -1,4 +1,4 @@
-"""Build the final Markdown report and optional plain-text/PDF exports."""
+"""Build Markdown reports and a plain PDF using fpdf2."""
 
 from __future__ import annotations
 
@@ -51,7 +51,6 @@ def build_markdown_report(bundle: dict[str, Any]) -> str:
 
 
 def markdown_to_plain_text(md: str) -> str:
-    """Very small Markdown stripper for PDF export (headings → lines)."""
     lines = []
     for line in md.splitlines():
         if line.startswith("#"):
@@ -62,12 +61,10 @@ def markdown_to_plain_text(md: str) -> str:
 
 
 def try_build_simple_pdf(text: str) -> bytes | None:
-    """Optional PDF via fpdf2; returns None if dependency missing."""
     try:
         from fpdf import FPDF
 
         def _core_font_safe(s: str) -> str:
-            # Helvetica only supports Latin-1; replace everything else for a reliable demo PDF.
             return (s or " ").encode("latin-1", "replace").decode("latin-1")
 
         pdf = FPDF()

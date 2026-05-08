@@ -1,101 +1,86 @@
 # Research Agentic Tool
 
-An **AI-powered research assistant** that takes a topic (and optional sources), runs a **visible multi-step agent workflow**, and produces a **structured research report** with citations, limitations, and future work.
+Prototype for the **AMD Developer Hackathon — Track 1: AI Agents & Agentic Workflows**.
 
-Built for the **AMD Developer Hackathon**, **Track 1: AI Agents & Agentic Workflows**.
+We built a small Streamlit app that takes a research topic (plus optional files or pasted text), walks through a **visible multi-step flow**, and outputs a **structured report** with references. The point is to get from “I need to learn this area” to “here are questions, a draft synthesis, and a source list” without juggling twenty browser tabs.
 
-## Problem
+**Honesty note:** descriptions and summaries in this repo are our own wording for the submission. **No AI-generated branding or copied content**—third-party tools and models are named only for normal attribution (see stack below). The hackathon theme is AI agents; this project is an agent-style workflow, not a claim of fully automated scholarship.
 
-Students, researchers, and builders often need a **fast-first pass** on a topic: what matters, what the common methods are, what the limits are, and what to read next—without manually opening dozens of tabs.
+## What problem we’re solving
 
-## Solution
+Lit reviews and topic scans eat time. We wanted a **first pass** that still shows its work: sub-questions, per-source notes, and a report outline you can edit or extend.
 
-**Research Agentic Tool** is a small but complete pipeline:
+## What we built
 
-1. **Understand** the user’s topic.  
-2. **Plan** focused research sub-questions.  
-3. **Gather** evidence from optional search APIs, uploads, pasted notes, or built-in demo snippets.  
-4. **Extract** short bullets per source.  
-5. **Synthesize** Markdown sections (optionally improved via Hugging Face Inference).  
-6. **Prepare** a numbered reference list for transparency.
+1. Read the topic and optional user-provided text.  
+2. Propose sub-questions.  
+3. Pull sources from search APIs if configured; otherwise use short **offline stubs** or the user’s paste/uploads.  
+4. Extract short bullets per source.  
+5. Fill report sections (hosted Hugging Face Inference optional via token + model id).  
+6. Emit a reference list tied to those sources.
 
-The Streamlit UI surfaces each step so judges and users can see the **agentic workflow**, not just the final text.
+The right-hand **workflow** panel mirrors those stages so a demo audience can follow the agentic shape.
 
-## AMD hackathon alignment (Track 1)
+## Stack (with credit)
 
-- **Agentic workflow**: explicit stages (plan → gather → extract → synthesize → cite).  
-- **Open models / HF ecosystem**: optional `HF_TOKEN` + `HF_MODEL_ID` for Hugging Face Inference API (e.g. Qwen, Llama-class instruct models).  
-- **AMD / ROCm path (optional)**: run the same app on a ROCm-capable machine with a local OpenAI-compatible server or vLLM; point synthesis to your endpoint by extending `agent.py` (kept simple for the 52-hour timeline).  
-- **Hugging Face Spaces**: deploy this repo as a **Streamlit Space** (entry file `app.py`).
+| Piece | Role |
+|--------|------|
+| Python 3.10+ | Runtime |
+| [Streamlit](https://streamlit.io/) | UI |
+| [requests](https://requests.readthedocs.io/) | HTTP for Tavily / SerpAPI |
+| [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/) | Optional HTML cleanup |
+| [pypdf](https://pypdf.readthedocs.io/) | PDF text extraction |
+| [huggingface_hub](https://huggingface.co/docs/huggingface_hub) | Optional `InferenceClient` for synthesis |
+| [fpdf2](https://py-pdf.github.io/fpdf2/) | Simple PDF download |
 
-## Tech stack
+Default model id in code is **Qwen/Qwen2.5-1.5B-Instruct** (override with `HF_MODEL_ID`). Tavily and SerpAPI are optional; trademarks belong to their owners.
 
-- **Python 3.10+**  
-- **Streamlit** — UI  
-- **Modular agents** — `agent.py`, `source_processor.py`, `report_generator.py` (no mandatory LangChain dependency; easy to swap in later)  
-- **requests** + **BeautifulSoup** — optional / best-effort utilities  
-- **pypdf** — PDF text extraction  
-- **huggingface_hub** — optional hosted LLM  
-- **fpdf2** — optional simple PDF export  
+## Run it locally
 
-## Agentic workflow (what the app shows)
-
-1. Understanding topic  
-2. Planning research questions  
-3. Gathering sources  
-4. Extracting insights  
-5. Synthesizing report  
-6. Preparing citations  
-
-## How to run locally
-
-```bash
-cd hackathoon
+```powershell
+cd path\to\hackathoon
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-### Optional configuration (`.env`)
+Optional `.env`:
 
 ```env
-# Live search (either)
 TAVILY_API_KEY=...
+# or
 SERPAPI_API_KEY=...
 
-# Optional better prose via Hugging Face Inference API
 HF_TOKEN=...
 HF_MODEL_ID=Qwen/Qwen2.5-1.5B-Instruct
 ```
 
-If **no keys** are set, the tool still runs using **demo sample sources** and/or **your pasted text and uploads**.
+With no keys, offline stubs plus your paste/upload still drive the pipeline.
 
-## Demo flow (2 minutes)
+## Quick demo script (~2 min)
 
-1. Open the app, enter a topic (e.g. *“low-rank adaptation for LLMs”*).  
-2. Optionally paste notes or upload a `.txt`/`.pdf`.  
+1. Start the app, enter a topic (e.g. *AI agents for healthcare research summarization*).  
+2. Optionally paste notes or drop a `.txt` / `.pdf`.  
 3. Click **Generate Research Report**.  
-4. Point out the **workflow panel** while steps complete.  
-5. Show **Executive Summary → Findings → Limitations → Future Directions → References**.  
-6. Download **Markdown** (and **PDF** if `fpdf2` is installed).
+4. Walk through the **workflow** list as it updates.  
+5. Scroll the report; download **Markdown** and **PDF**.  
+6. Mention Track 1: staged tools, transparent steps, optional HF and (later) heavier local inferencing on AMD ROCm if you extend it.
 
-## Project layout
+## Repo layout
 
-- `app.py` — Streamlit frontend  
-- `agent.py` — workflow orchestration, optional HF-backed synthesis  
-- `source_processor.py` — sources, uploads, Tavily/SerpAPI, demo fallback  
-- `report_generator.py` — Markdown + simple PDF  
-- `requirements.txt` — dependencies  
+- `app.py` — UI  
+- `agent.py` — pipeline and optional HF calls  
+- `source_processor.py` — sources and uploads  
+- `report_generator.py` — Markdown + PDF  
 
-## Future improvements
+## What we’d do next
 
-- Add **LangChain**/**LangGraph** for tool routing and retry logic.  
-- Add **vLLM** / **ROCm** local inference with a single config knob.  
-- Stronger **citation verification** (quotes, DOI resolution, contradiction detection).  
-- **Tavily/SerpAPI** caching and explicit source licensing notes.
+- Tighter retrieval and caching with explicit rights and attribution.  
+- Stronger citation checks (quotes, dates, conflicting claims).  
+- Optional LangGraph-style routing if the tool surface grows.  
+- Local serving (e.g. vLLM on ROCm) behind one config flag.
 
-## License hackathon demo
+## Use of third-party content
 
-Treat third-party content respectfully; prefer APIs with clear terms, user uploads, and openly licensed materials.
+Respect site terms, API limits, and privacy. This prototype is for learning and the hackathon demo—not medical or legal advice.

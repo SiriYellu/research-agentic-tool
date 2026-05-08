@@ -1,6 +1,4 @@
-"""
-Research Agentic Tool — Streamlit UI for the AMD Developer Hackathon demo.
-"""
+"""Streamlit frontend for the Research Agentic Tool."""
 
 from __future__ import annotations
 
@@ -24,18 +22,18 @@ st.set_page_config(
 
 def main() -> None:
     st.markdown("# Research Agentic Tool")
-    st.caption("An AI-powered research assistant for fast, structured knowledge synthesis.")
+    st.caption("Turn a topic into structured notes: questions, sources, and a report with references.")
 
     with st.sidebar:
-        st.header("Configuration")
+        st.header("Setup")
         st.markdown(
             """
-            **Optional environment variables** (`.env` or system):
+            Optional `.env` or system variables:
 
-            - `TAVILY_API_KEY` *or* `SERPAPI_API_KEY` for live search
-            - `HF_TOKEN` *or* `HUGGINGFACEHUB_API_TOKEN` + optional `HF_MODEL_ID` for richer synthesis
+            - `TAVILY_API_KEY` **or** `SERPAPI_API_KEY` for web search  
+            - `HF_TOKEN` **or** `HUGGINGFACEHUB_API_TOKEN`, plus optional `HF_MODEL_ID`, for hosted model help on synthesis  
 
-            If nothing is set, the app uses **demo samples** and/or **your pasted/uploaded** sources.
+            With no keys, the app still runs using short bundled examples and anything you paste or upload.
             """
         )
 
@@ -50,12 +48,12 @@ def main() -> None:
             label_visibility="collapsed",
         )
         pasted = st.text_area(
-            "Optional: paste supporting notes or raw sources",
+            "Optional: paste notes or excerpts",
             height=140,
-            placeholder="Paste excerpts, bullet notes, or quotes you already have…",
+            placeholder="Paste text you already trust (quotes, bullets, abstract text)…",
         )
         uploads = st.file_uploader(
-            "Optional: upload .txt or .pdf",
+            "Optional: .txt or .pdf",
             type=["txt", "pdf"],
             accept_multiple_files=True,
         )
@@ -86,7 +84,7 @@ def main() -> None:
     def on_step(step: str, detail: str) -> None:
         trace[step] = detail
 
-    status = st.status("Running agent pipeline…", expanded=True)
+    status = st.status("Running pipeline…", expanded=True)
     with status:
         st.write("Starting…")
 
@@ -104,7 +102,7 @@ def main() -> None:
     md = build_markdown_report(bundle)
 
     with report_container:
-        st.subheader("Structured report")
+        st.subheader("Report")
         st.download_button(
             label="Download Markdown",
             data=md,
@@ -116,14 +114,14 @@ def main() -> None:
         pdf_bytes = try_build_simple_pdf(plain)
         if pdf_bytes:
             st.download_button(
-                label="Download PDF (simple)",
+                label="Download PDF",
                 data=pdf_bytes,
                 file_name=f"research_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
                 mime="application/pdf",
                 use_container_width=True,
             )
         else:
-            st.caption("PDF export uses fpdf2 (listed in requirements).")
+            st.caption("PDF needs `fpdf2` (see `requirements.txt`).")
 
         st.markdown(md)
 

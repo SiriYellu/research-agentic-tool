@@ -1,7 +1,4 @@
-"""
-Agent-style orchestration: sub-questions, per-source notes, synthesis, and citations.
-Works without any API keys using deterministic fallbacks; optional HF Inference improves prose.
-"""
+"""Multi-step research pipeline: questions, sources, extraction, synthesis, references."""
 
 from __future__ import annotations
 
@@ -12,7 +9,6 @@ from typing import Callable
 
 from source_processor import Source, gather_sources
 
-
 WORKFLOW_STEPS = [
     "Understanding topic",
     "Planning research questions",
@@ -22,7 +18,7 @@ WORKFLOW_STEPS = [
     "Preparing citations",
 ]
 
-StepCallback = Callable[[str, str], None]  # step_name, detail
+StepCallback = Callable[[str, str], None]
 
 
 def _optional_llm(system: str, user: str) -> str | None:
@@ -121,7 +117,6 @@ def synthesize_report_fields(
     sources: list[Source],
     insights: list[SourceInsight],
 ) -> dict[str, str]:
-    """Return named sections used by the Markdown template."""
     joined_context = "\n\n".join(
         f"Source [{i + 1}] {s.title} ({s.url}):\n{s.snippet}" for i, s in enumerate(sources)
     )
@@ -184,15 +179,14 @@ def synthesize_report_fields(
                 buf.append(line)
         flush()
 
-    # Fill any empty section with compact fallbacks so the UI never looks broken
     if not sections["executive_summary"]:
         sections["executive_summary"] = (
-            f"This report synthesizes notes on **{topic.strip() or 'the topic'}** from "
-            f"{len(sources)} source(s). See Key Findings for bullet points grounded in the snippets."
+            f"This report pulls together **{topic.strip() or 'the topic'}** from "
+            f"{len(sources)} source(s). See Key Findings for points tied to those sources."
         )
     if not sections["key_findings"]:
         sections["key_findings"] = _fallback_section(
-            "Key findings (extracted from sources):", bullet_lines[:12] or ["Insufficient detail in sources."]
+            "Key findings (from sources):", bullet_lines[:12] or ["Not enough text in the sources to list concrete claims."]
         )
     if not sections["detailed_analysis"]:
         chunks: list[str] = []
@@ -201,22 +195,22 @@ def synthesize_report_fields(
         sections["detailed_analysis"] = "\n\n".join(chunks)
     if not sections["comparison"]:
         sections["comparison"] = (
-            "Without stronger primary sources, treat this as a **template comparison**:\n\n"
-            "- **Classical / rule-based**: cheaper, more interpretable; may plateau on complex patterns.\n"
-            "- **Modern learned approaches**: stronger empirical performance; higher data and compute needs.\n"
-            "- **Hybrid systems**: trade off reliability and adaptability; often good for production constraints."
+            "This section is a **general pattern** when sources are thin—not a deep literature review:\n\n"
+            "- **Classical / rule-based**: simpler to reason about; may cap out on messy real data.\n"
+            "- **Learned models**: often stronger on benchmarks; need data, tuning, and guardrails.\n"
+            "- **Hybrids**: common in production when you need both stability and flexibility."
         )
     if not sections["limitations"]:
         sections["limitations"] = (
-            "- Source coverage may be incomplete (demo samples, partial uploads, or API failures).\n"
-            "- Snippets are not a substitute for reading primary papers end-to-end.\n"
-            "- Automated synthesis can miss nuance, citations, and contradictory evidence."
+            "- Coverage depends on search/API success, uploads, and paste length.\n"
+            "- Short snippets are not a substitute for full papers or clinical guidance.\n"
+            "- Errors and omissions are possible; always verify critical facts at the source."
         )
     if not sections["future_directions"]:
         sections["future_directions"] = (
-            "- Add live retrieval with explicit licensing and caching policies.\n"
-            "- Add verification steps (quotes, citation checks, contradiction detection).\n"
-            "- Add stronger models (local ROCm/vLLM or hosted) for deeper reasoning."
+            "- Wire in better retrieval and caching with clear usage rights.\n"
+            "- Add checks for quotes, dates, and disagreements between sources.\n"
+            "- Experiment with larger local models (e.g. ROCm + vLLM) when hardware allows."
         )
 
     return sections
@@ -228,33 +222,32 @@ def run_pipeline(
     uploads: list[tuple[str, bytes]] | None,
     on_step: StepCallback | None = None,
 ) -> dict:
-    """Run the full workflow and return everything needed for the UI + Markdown export."""
 
     def emit(step: str, detail: str = "") -> None:
         if on_step:
             on_step(step, detail)
 
-    emit(WORKFLOW_STEPS[0], "Parsed user topic and optional context.")
+    emit(WORKFLOW_STEPS[0], "Read topic and optional pasted or uploaded text.")
     research_questions = plan_research_questions(topic)
-    emit(WORKFLOW_STEPS[1], f"Planned {len(research_questions)} research questions.")
+    emit(WORKFLOW_STEPS[1], f"Drafted {len(research_questions)} research questions.")
 
-    emit(WORKFLOW_STEPS[2], "Collecting web/API samples, uploads, or built-in demo sources.")
+    emit(WORKFLOW_STEPS[2], "Fetching search hits, ingesting uploads, or loading offline stubs.")
     sources = gather_sources(topic, pasted_text, uploads)
-    emit(WORKFLOW_STEPS[2], f"Using {len(sources)} source(s).")
+    emit(WORKFLOW_STEPS[2], f"{len(sources)} source(s) in hand.")
 
-    emit(WORKFLOW_STEPS[3], "Extracting candidate claims and bullets per source.")
+    emit(WORKFLOW_STEPS[3], "Pulling candidate bullets from each source.")
     insights = extract_insights(sources)
-    emit(WORKFLOW_STEPS[3], f"Extracted insights for {len(insights)} source(s).")
+    emit(WORKFLOW_STEPS[3], f"Notes for {len(insights)} source(s).")
 
-    emit(WORKFLOW_STEPS[4], "Synthesizing structured sections (LLM if configured).")
+    emit(WORKFLOW_STEPS[4], "Writing section drafts (hosted model optional).")
     fields = synthesize_report_fields(topic, research_questions, sources, insights)
-    emit(WORKFLOW_STEPS[4], "Report sections ready.")
+    emit(WORKFLOW_STEPS[4], "Sections assembled.")
 
     references_md = "\n".join(
         f"{i + 1}. [{s.title}]({s.url}) — *{s.kind}*" for i, s in enumerate(sources)
     )
 
-    emit(WORKFLOW_STEPS[5], "References captured.")
+    emit(WORKFLOW_STEPS[5], "Reference list built.")
     return {
         "topic": topic.strip() or "Research topic",
         "research_questions": research_questions,
