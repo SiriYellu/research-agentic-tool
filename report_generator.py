@@ -5,13 +5,37 @@ from __future__ import annotations
 from typing import Any
 
 
+def build_research_gaps_markdown(gaps: dict[str, list[str]]) -> str:
+    lines: list[str] = [
+        "## Research Gaps and Evidence Strength",
+        "",
+        "### Strong Evidence",
+        "",
+    ]
+    for p in gaps.get("strong_evidence", []):
+        lines.append(f"- **[Strong]** {p}")
+    lines.extend(["", "### Moderate or Limited Evidence", ""])
+    for p in gaps.get("weak_or_limited_evidence", []):
+        lines.append(f"- {p}")
+    lines.extend(["", "### Missing Questions", ""])
+    for p in gaps.get("missing_questions", []):
+        lines.append(f"- {p}")
+    lines.extend(["", "### Future Research Directions", ""])
+    for p in gaps.get("future_research_directions", []):
+        lines.append(f"- {p}")
+    return "\n".join(lines).strip() + "\n"
+
+
 def build_markdown_report(bundle: dict[str, Any]) -> str:
     topic = bundle["topic"]
     questions: list[str] = bundle["research_questions"]
     sections: dict[str, str] = bundle["sections"]
     references_md: str = bundle["references_md"]
+    gaps = bundle.get("research_gaps") or {}
 
     q_block = "\n".join(f"{i + 1}. {q}" for i, q in enumerate(questions))
+
+    gaps_block = build_research_gaps_markdown(gaps) if gaps else ""
 
     md = f"""# {topic}
 
@@ -26,6 +50,8 @@ def build_markdown_report(bundle: dict[str, Any]) -> str:
 ## Key Findings
 
 {sections.get("key_findings", "").strip()}
+
+{gaps_block}
 
 ## Detailed Analysis
 

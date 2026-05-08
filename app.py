@@ -103,6 +103,10 @@ def main() -> None:
 
     with report_container:
         st.subheader("Report")
+        st.info(
+            "This view goes beyond plain summarization: **Research Gaps and Evidence Strength** calls out "
+            "what looks well supported, what is thin, and what still needs better sources."
+        )
         st.download_button(
             label="Download Markdown",
             data=md,

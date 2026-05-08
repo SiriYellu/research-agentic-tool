@@ -17,7 +17,9 @@ Lit reviews and topic scans eat time. We wanted a **first pass** that still show
 3. Pull sources from search APIs if configured; otherwise use short **offline stubs** or the user’s paste/uploads.  
 4. Extract short bullets per source.  
 5. Fill report sections (hosted Hugging Face Inference optional via token + model id).  
-6. Emit a reference list tied to those sources.
+6. Emit a reference list tied to those sources.  
+7. **Research Gap Finder** — flags missing coverage, follow-up questions, and evidence that is thin versus multi-source.  
+8. **Evidence labels** — every key finding is tagged **Strong**, **Moderate**, or **Limited** using simple overlap and wording heuristics (no API key required).
 
 The right-hand **workflow** panel mirrors those stages so a demo audience can follow the agentic shape.
 
@@ -68,7 +70,7 @@ With no keys, offline stubs plus your paste/upload still drive the pipeline.
 2. Optionally paste notes or drop a `.txt` / `.pdf`.  
 3. Click **Generate Research Report**.  
 4. Walk through the **workflow** list as it updates.  
-5. Scroll the report; download **Markdown** and **PDF**.  
+5. Scroll the report—including **Research Gaps and Evidence Strength** and labeled key findings; download **Markdown** and **PDF**.  
 6. Mention Track 1: staged tools, transparent steps, optional HF and (later) heavier local inferencing on AMD ROCm if you extend it.
 
 ## Repo layout
